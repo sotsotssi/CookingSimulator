@@ -36,7 +36,7 @@ function normalizeRecipes() {
         if (!hasOptionalStep) {
             // Add a step for the first optional ingredient
             const target = optional[0];
-            // Insert before the last step (usually 'cooking all' or 'plating')
+            // Insert before the last step
             const insertIndex = Math.max(0, recipe.steps.length - 1);
             
             let action = "다듬기";
@@ -93,7 +93,7 @@ const $ = (id) => document.getElementById(id);
  * ROSTER FUNCTIONS
  */
 function addPlayer() {
-    if (state.status !== 'idle') return alert("게임이 이미 시작되어 참가자를 추가할 수 없습니다.");
+    if (state.status !== 'idle') return alert("이미 시작되어 참가자를 추가할 수 없습니다.");
     if (state.players.length >= 14) return alert("최대 14명까지만 가능합니다.");
     const name = $('inputName').value.trim();
     const stat = parseInt($('inputStat').value);
@@ -144,13 +144,13 @@ function renderRoster() {
 }
 
 function removePlayer(name) {
-    if (state.status !== 'idle') return alert("게임 진행 중에는 삭제할 수 없습니다.");
+    if (state.status !== 'idle') return alert("진행 중에는 삭제할 수 없습니다.");
     state.players = state.players.filter(p => p.name !== name);
     renderRoster();
 }
 
 function openEditModal(name) {
-    if (state.status !== 'idle') return alert("게임 진행 중에는 수정할 수 없습니다.");
+    if (state.status !== 'idle') return alert("진행 중에는 수정할 수 없습니다.");
     const p = state.players.find(p => p.name === name);
     if (!p) return;
 
@@ -182,7 +182,7 @@ function saveEditPlayer() {
 }
 
 function resetGame() {
-    if (!confirm("현재 명단을 유지하고 게임을 다시 시작하시겠습니까?")) return;
+    if (!confirm("현재 명단을 유지하고 다시 시작하시겠습니까?")) return;
         
     state.status = 'idle';
     state.turn = 0;
@@ -224,7 +224,7 @@ function resetGame() {
 
     switchTab('status');
     renderRoster();
-    addLog("시스템: 게임이 초기화되었습니다.", "info");
+    addLog("시스템: 상태가 초기화되었습니다.", "info");
 }
 
 function toggleResultLog() {
@@ -241,7 +241,7 @@ function toggleResultLog() {
 }
 
 /**
- * GAME ENGINE
+ * ENGINE
  */
 function startGame() {
     if (state.players.length === 0) return alert("참가자가 없습니다.");
@@ -417,9 +417,9 @@ function processShoppingPhase() {
         p.currentAction = `${loc}에서 구매`;
         if (boughtItems.length > 0) {
             let flavortext = "";
-            if (successCount === buyCount) flavortext = "계획대로 완벽하게 구매했습니다!";
-            else if (successCount > 0) flavortext = "필요한 물건과 눈에 띄는 물건을 같이 샀습니다.";
-            else flavortext = "충동구매의 유혹을 이기지 못했습니다...";
+            if (successCount === buyCount) flavortext = "계획대로 완벽하게 구매했습니다.";
+            else if (successCount > 0) flavortext = "필요한 물건과 좋아 보이는 물건을 같이 샀습니다.";
+            else flavortext = "충동구매의 유혹을 이기지 못했습니다.";
 
             const msg = `${p.name} 🛒 ${loc} 쇼핑: ${boughtItems.join(', ')}(을/를) 샀습니다. ${flavortext}`;
             addLog(resolveKoreanParticles(msg), 'normal');
@@ -606,6 +606,7 @@ function processCookingPhase() {
                      const other = RECIPES_DB.filter(x => x.id !== r.id);
                      if (other.length > 0) finalName = other[Math.floor(Math.random()*other.length)].name;
                      else finalName = "정체불명 스튜";
+                     
                 } else if (r.successCount >= esNeeded - 1) {
                     if (r.optCount >= 1) prefix = "맛있는";
                     else prefix = "평범한";
@@ -722,15 +723,12 @@ function updateTable() {
             }
         }
 
-        // 각자 인벤토리 표시
         const inv = p.inventory;
-        // 수정: 쉼표로 연결하고 자동 줄바꿈 (inline 요소 사용)
         const invStr = inv.map((i, idx) => {
             const content = i.used ? `<span class="line-through text-gray-400">${i.name}</span>` : `<span>${i.name}</span>`;
             return content + (idx < inv.length - 1 ? ", " : "");
         }).join('') || "<span class='text-gray-300'>빈 가방</span>";
         
-        // 각자 비용 표시
         const cost = p.moneySpent;
 
         const tr = document.createElement('tr');
@@ -799,7 +797,6 @@ function generateReceipt() {
             container.appendChild(item);
         });
     } else {
-        // COOP Display (Individual Costs)
         state.players.forEach(p => totalCost += p.moneySpent);
         
         const dishDiv = document.createElement('div');
